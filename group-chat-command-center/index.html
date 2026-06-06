@@ -1,0 +1,2733 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Too Many Maybes</title>
+  <style>
+    :root {
+      --ink: #1c1b29;
+      --muted: #6b6775;
+      --line: #e4ded7;
+      --paper: #fff7e8;
+      --panel: #ffffff;
+      --mint: #bff3d4;
+      --teal: #2f9c95;
+      --coral: #ff6f61;
+      --mustard: #ffd85c;
+      --lilac: #d9c7ff;
+      --sky: #9bdcff;
+      --leaf: #66b878;
+      --pink: #ffb8d2;
+      --cream: #fffdf4;
+      --danger: #b8473d;
+      --shadow: 6px 6px 0 var(--ink);
+      --radius: 6px;
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10px 10px, rgba(28, 27, 41, 0.09) 1.2px, transparent 1.4px),
+        linear-gradient(90deg, rgba(255, 184, 210, 0.45), transparent 28%),
+        linear-gradient(180deg, rgba(155, 220, 255, 0.30), transparent 42%),
+        var(--paper);
+      background-size: 22px 22px, auto, auto, auto;
+      color: var(--ink);
+    }
+
+    button, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 10px 10px 18px 10px;
+      background: var(--mustard);
+      color: var(--ink);
+      font-weight: 950;
+      letter-spacing: 0;
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--pink);
+      flex: 0 0 auto;
+      transform: rotate(-5deg);
+    }
+
+    .mark::before {
+      content: "";
+      position: absolute;
+      top: -18px;
+      right: 3px;
+      width: 22px;
+      height: 28px;
+      border: 3px solid var(--ink);
+      border-bottom: 0;
+      border-radius: 50% 50% 48% 48%;
+      background:
+        radial-gradient(circle at 50% 78%, #ffef7a 0 5px, transparent 6px),
+        linear-gradient(180deg, #ff4e41, #ff9a2f 58%, #ffd85c);
+      transform: rotate(13deg);
+      animation: flameFlicker 620ms ease-in-out infinite;
+    }
+
+    .mark::after {
+      content: "maybe";
+      position: absolute;
+      right: -42px;
+      top: -8px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 7px;
+      background: #fff;
+      font-size: 0.64rem;
+      font-weight: 950;
+      box-shadow: 3px 3px 0 var(--ink);
+      transform: rotate(8deg);
+      animation: maybeFloat 2.2s ease-in-out infinite;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+      font-family: "Trebuchet MS", Inter, ui-sans-serif, system-ui, sans-serif;
+      text-shadow: 2px 2px 0 var(--mustard);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .maybe-cloud {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .maybe-cloud span {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 7px;
+      background: #fff;
+      box-shadow: 2px 2px 0 var(--ink);
+      font-size: 0.72rem;
+      font-weight: 900;
+      animation: maybeFloat 2.6s ease-in-out infinite;
+    }
+
+    .maybe-cloud span:nth-child(2) {
+      background: var(--mint);
+      animation-delay: 180ms;
+    }
+
+    .maybe-cloud span:nth-child(3) {
+      background: var(--pink);
+      animation-delay: 360ms;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .status-pill, .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--leaf);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      background: var(--ink);
+      color: white;
+      font-weight: 850;
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--mustard);
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 5px 5px 0 var(--mustard);
+      background: #0e1518;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(390px, 1fr) minmax(390px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .input-zone, .dashboard {
+      min-width: 0;
+    }
+
+    .input-panel {
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 15px;
+      border-bottom: 1px solid var(--line);
+      background: var(--pink);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #344047;
+      font-weight: 900;
+    }
+
+    .tiny {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+
+    .samples {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 13px 15px 0;
+    }
+
+    .sample-btn {
+      min-height: 36px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: #f6faf7;
+      color: var(--ink);
+      font-weight: 800;
+      padding: 8px 10px;
+      text-align: left;
+      transition: border 160ms ease, transform 160ms ease, background 160ms ease;
+    }
+
+    .sample-btn:hover {
+      border-color: var(--teal);
+      transform: translateY(-1px);
+      background: #edf8f4;
+    }
+
+    .sample-btn:nth-child(2n) {
+      background: #fff7ed;
+    }
+
+    .sample-btn:nth-child(3n) {
+      background: #f3f0ff;
+    }
+
+    textarea {
+      width: calc(100% - 30px);
+      min-height: 520px;
+      margin: 15px;
+      resize: vertical;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 15px;
+      background: #fcfffd;
+      color: var(--ink);
+      line-height: 1.48;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(24, 32, 36, 0.05);
+    }
+
+    textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(36, 124, 123, 0.14);
+    }
+
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 0 15px 15px;
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 8px 11px;
+      background: white;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .meter-card {
+      position: relative;
+      display: grid;
+      gap: 8px;
+      padding: 14px 15px;
+      margin-bottom: 12px;
+      border-radius: var(--radius);
+      border: 3px solid var(--ink);
+      background:
+        radial-gradient(circle at 10px 10px, rgba(255, 255, 255, 0.16) 2px, transparent 2.4px),
+        #2b245d;
+      background-size: 18px 18px;
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .meter-card::after {
+      content: "eep!";
+      position: absolute;
+      top: -14px;
+      right: 18px;
+      rotate: 5deg;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 5px 9px;
+      background: var(--pink);
+      color: white;
+      font-weight: 950;
+      letter-spacing: 0;
+      color: var(--ink);
+      box-shadow: 3px 3px 0 var(--mustard);
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .meter-label {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #dce6e1;
+    }
+
+    .meter-value {
+      font-size: 1.45rem;
+      font-weight: 950;
+    }
+
+    .track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .bar {
+      height: 100%;
+      width: 20%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--mint), var(--mustard), var(--coral));
+      transition: width 220ms ease;
+      animation: meterShine 1.8s ease-in-out infinite;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .mini-btn {
+      min-height: 34px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 900;
+      box-shadow: 3px 3px 0 var(--lilac);
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .mini-btn:hover {
+      transform: translate(-1px, -1px) rotate(-1deg);
+      box-shadow: 5px 5px 0 var(--lilac);
+    }
+
+    .loading-panel {
+      display: none;
+      position: relative;
+      margin: 0 0 16px;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--mustard);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .loading-panel.active {
+      display: block;
+      animation: panelPop 420ms ease both;
+    }
+
+    .loading-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(115deg, transparent 0 12px, rgba(255, 255, 255, 0.28) 12px 18px);
+      pointer-events: none;
+    }
+
+    .loading-title {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 8px;
+      font-family: "Trebuchet MS", Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 950;
+    }
+
+    .loading-steps {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .loading-steps span {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 850;
+      animation: stickerBounce 900ms ease-in-out infinite;
+    }
+
+    .loading-steps span:nth-child(2) { animation-delay: 120ms; }
+    .loading-steps span:nth-child(3) { animation-delay: 240ms; }
+
+    .tag.topic {
+      background: var(--mint);
+      border-color: #9bd9bd;
+    }
+
+    .tag.urgency {
+      background: #ffe19a;
+      border-color: #e0b94c;
+    }
+
+    .tag.budget {
+      background: #d9f0ff;
+      border-color: #a9d4ec;
+    }
+
+    .tag.decisions {
+      background: #ffe0d8;
+      border-color: #f0aa9c;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .dashboard.focus-mode .module:nth-child(1),
+    .dashboard.focus-mode .module:nth-child(3),
+    .dashboard.focus-mode .module:nth-child(5),
+    .dashboard.focus-mode .module:nth-child(6) {
+      display: none;
+    }
+
+    .module {
+      position: relative;
+      min-width: 0;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--cream);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transform: rotate(-0.25deg);
+      animation: panelPop 380ms ease both;
+      transition: transform 160ms ease;
+    }
+
+    .module::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 22px;
+      width: 58px;
+      height: 18px;
+      border: 2px solid var(--ink);
+      background: rgba(255, 255, 255, 0.76);
+      rotate: -3deg;
+      z-index: 2;
+    }
+
+    .module:nth-child(even) {
+      transform: rotate(0.25deg);
+    }
+
+    .module:hover {
+      transform: translateY(-2px) rotate(0deg);
+    }
+
+    .module.wide {
+      grid-column: auto;
+    }
+
+    .module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-bottom: 3px solid var(--ink);
+      background: var(--mustard);
+    }
+
+    .module:nth-child(2) .module-header { background: var(--mint); }
+    .module:nth-child(3) .module-header { background: var(--pink); }
+    .module:nth-child(4) .module-header { background: var(--sky); }
+    .module:nth-child(5) .module-header { background: var(--lilac); }
+    .module:nth-child(6) .module-header { background: #ffd2a6; }
+    .module:nth-child(7) .module-header { background: var(--mint); }
+
+    .module h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-family: "Trebuchet MS", Inter, ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .module-kicker {
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .module-body {
+      padding: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .brief-note {
+      grid-column: 1 / -1;
+      border: 2px dashed var(--ink);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 850;
+      line-height: 1.35;
+    }
+
+    .metric {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: #fff;
+      min-height: 78px;
+    }
+
+    .metric-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 900;
+      margin-bottom: 7px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      display: grid;
+      gap: 4px;
+      border: 2px solid var(--ink);
+      border-left: 10px solid var(--teal);
+      padding: 9px 10px;
+      background: #fff;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .item.coral {
+      border-left-color: var(--coral);
+      background: #fff7f4;
+    }
+
+    .item.mustard {
+      border-left-color: var(--mustard);
+      background: #fffaf0;
+    }
+
+    .item.lilac {
+      border-left-color: #8c76cf;
+      background: #f7f4ff;
+    }
+
+    .item-title {
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .item-text {
+      color: #485257;
+      line-height: 1.38;
+      font-size: 0.86rem;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      width: max-content;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      background: #eaf8f0;
+      color: #24613b;
+    }
+
+    .risk-badge.suspicious {
+      background: #fff2bd;
+      color: #70510c;
+    }
+
+    .risk-badge.fire {
+      background: #ffe0d8;
+      color: #8d332a;
+    }
+
+    .risk-badge.decide {
+      background: #ece6ff;
+      color: #4e3b91;
+    }
+
+    .poll-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .poll {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: #fbfdfb;
+    }
+
+    .poll-title {
+      margin: 0;
+      font-weight: 900;
+      line-height: 1.28;
+    }
+
+    .poll-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .option {
+      border-radius: 999px;
+      background: #edf4f2;
+      padding: 5px 8px;
+      color: #3c4b4e;
+      font-size: 0.8rem;
+      font-weight: 750;
+    }
+
+    .final-message {
+      width: 100%;
+      min-height: 150px;
+      margin: 0;
+      white-space: pre-wrap;
+      border: 2px solid var(--mustard);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #2b245d;
+      color: #fffdf4;
+      line-height: 1.48;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      overflow: auto;
+    }
+
+    .copy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .copy-status {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 750;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    @keyframes panelPop {
+      from {
+        opacity: 0;
+        transform: translateY(10px) rotate(-1deg) scale(0.98);
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes stickerBounce {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-4px) rotate(1deg); }
+    }
+
+    @keyframes meterShine {
+      0%, 100% { filter: saturate(1); }
+      50% { filter: saturate(1.45) brightness(1.08); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+      }
+    }
+
+    /* Chaos-machine art direction overrides */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      background:
+        radial-gradient(circle at 8% 18%, rgba(255, 111, 97, 0.20) 0 4px, transparent 5px),
+        radial-gradient(circle at 86% 14%, rgba(47, 156, 149, 0.22) 0 5px, transparent 6px),
+        radial-gradient(circle at 72% 78%, rgba(217, 199, 255, 0.36) 0 7px, transparent 8px),
+        linear-gradient(115deg, transparent 0 48%, rgba(28, 27, 41, 0.08) 48% 49%, transparent 49%),
+        linear-gradient(35deg, transparent 0 58%, rgba(255, 216, 92, 0.26) 58% 60%, transparent 60%);
+    }
+
+    body::after {
+      background:
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(28, 27, 41, 0.055) 31px 32px),
+        radial-gradient(circle at 30% 28%, rgba(28, 27, 41, 0.12) 1px, transparent 2px);
+      background-size: auto, 18px 18px;
+      mix-blend-mode: multiply;
+    }
+
+    .app-shell {
+      position: relative;
+    }
+
+    .topbar {
+      align-items: flex-start;
+      transform: rotate(-0.35deg);
+    }
+
+    .mark {
+      animation: stickerBounce 2.4s ease-in-out infinite;
+    }
+
+    .input-panel {
+      position: sticky;
+      top: 18px;
+      background:
+        linear-gradient(90deg, rgba(155, 220, 255, 0.18) 0 2px, transparent 2px),
+        var(--cream);
+      background-size: 34px 34px;
+      transform: rotate(-0.7deg);
+    }
+
+    .sample-btn {
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .sample-btn:hover,
+    .primary-btn:hover,
+    .ghost-btn:hover {
+      animation: wiggle 320ms ease;
+    }
+
+    textarea {
+      background:
+        linear-gradient(transparent 31px, rgba(28, 27, 41, 0.08) 32px),
+        #fffef8;
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+
+    .dashboard {
+      position: relative;
+      padding: 8px;
+    }
+
+    .dashboard::before {
+      content: "";
+      position: absolute;
+      inset: 80px 22px auto 44px;
+      height: 360px;
+      background:
+        linear-gradient(32deg, transparent 0 48%, rgba(196, 32, 56, 0.24) 48% 49%, transparent 49%),
+        linear-gradient(148deg, transparent 0 42%, rgba(196, 32, 56, 0.18) 42% 43%, transparent 43%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .meter-card {
+      min-height: 260px;
+      place-items: center;
+      text-align: center;
+      margin: 12px 0 22px;
+      border-width: 5px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 216, 92, 0.98) 0 66px, rgba(255, 111, 97, 0.95) 67px 104px, transparent 105px),
+        repeating-radial-gradient(circle at 50% 48%, rgba(255,255,255,0.25) 0 8px, transparent 8px 16px),
+        #251d55;
+      box-shadow: 10px 10px 0 var(--ink), 0 0 0 8px rgba(255, 184, 210, 0.4);
+      overflow: visible;
+      animation: reactorPulse 2.2s ease-in-out infinite;
+    }
+
+    .meter-card::before {
+      content: "";
+      position: absolute;
+      width: 178px;
+      height: 178px;
+      border: 4px solid var(--ink);
+      border-radius: 50%;
+      background:
+        conic-gradient(from 20deg, var(--mint), var(--mustard), var(--coral), var(--lilac), var(--mint));
+      animation: spinSlow 8s linear infinite;
+      z-index: 0;
+    }
+
+    .meter-card::after {
+      content: "UH OH!";
+      top: 14px;
+      right: -8px;
+      animation: wiggle 1.4s ease-in-out infinite;
+    }
+
+    .meter-top,
+    .track,
+    .meter-card .tiny {
+      position: relative;
+      z-index: 1;
+    }
+
+    .meter-top {
+      display: grid;
+      justify-items: center;
+    }
+
+    .meter-label {
+      display: inline-flex;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .meter-value {
+      margin-top: 46px;
+      font-size: clamp(2rem, 4vw, 4rem);
+      color: #fff;
+      text-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .track {
+      width: min(320px, 86%);
+      height: 18px;
+      transform: rotate(-2deg);
+      border: 3px solid var(--ink);
+      background: #fff;
+    }
+
+    .tag-row,
+    .quick-actions {
+      position: relative;
+      z-index: 2;
+      justify-content: center;
+    }
+
+    .tag,
+    .mini-btn {
+      animation: floaty 3.2s ease-in-out infinite;
+    }
+
+    .tag:nth-child(2),
+    .mini-btn:nth-child(2) {
+      animation-delay: 260ms;
+    }
+
+    .tag:nth-child(3),
+    .mini-btn:nth-child(3) {
+      animation-delay: 520ms;
+    }
+
+    .dashboard-grid {
+      position: relative;
+      z-index: 1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 16px;
+    }
+
+    .module {
+      overflow: visible;
+    }
+
+    .module:nth-child(1) { grid-column: 1 / -1; transform: rotate(-0.6deg); }
+    .module:nth-child(2) { grid-column: span 1; transform: rotate(0.8deg); }
+    .module:nth-child(3) { grid-column: span 1; transform: rotate(-0.5deg); }
+    .module:nth-child(4) { grid-column: span 1; transform: rotate(0.6deg); }
+    .module:nth-child(5) { grid-column: span 1; transform: rotate(-0.7deg); }
+    .module:nth-child(6) { grid-column: 1 / -1; transform: rotate(0.4deg); }
+    .module:nth-child(7) { grid-column: 1 / -1; transform: rotate(-0.3deg); }
+
+    .module:nth-child(2) .item {
+      display: inline-grid;
+      width: min(100%, 210px);
+      min-height: 104px;
+      margin: 4px;
+      border-left-width: 2px;
+      background: var(--mustard);
+      transform: rotate(-2deg);
+      animation: stickyFly 480ms cubic-bezier(.2, 1.5, .4, 1) both;
+    }
+
+    .module:nth-child(2) .item:nth-child(even) {
+      background: var(--mint);
+      transform: rotate(2deg);
+    }
+
+    .module:nth-child(3) {
+      background:
+        repeating-linear-gradient(135deg, rgba(28,27,41,0.08) 0 10px, transparent 10px 20px),
+        #fff8d6;
+    }
+
+    .module:nth-child(3) .module-header {
+      animation: alertBlink 1.6s ease-in-out infinite;
+    }
+
+    .module:nth-child(4) .module-body {
+      min-height: 220px;
+      background:
+        linear-gradient(28deg, transparent 0 47%, rgba(196, 32, 56, 0.5) 47% 48%, transparent 48%),
+        linear-gradient(142deg, transparent 0 55%, rgba(196, 32, 56, 0.45) 55% 56%, transparent 56%);
+    }
+
+    .module:nth-child(4) .item {
+      width: fit-content;
+      max-width: 78%;
+      background: #fff;
+      transform: rotate(-1deg);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .poll {
+      border-radius: 22px 22px 22px 4px;
+      background: #dcfff1;
+      box-shadow: 4px 4px 0 var(--ink);
+      animation: bubblePop 420ms ease both;
+    }
+
+    .poll:hover {
+      animation: wiggle 360ms ease;
+    }
+
+    .module:nth-child(6) .item {
+      background: #fff;
+      border-style: dashed;
+      transform: rotate(1deg);
+    }
+
+    .final-message {
+      position: relative;
+      border-radius: 24px;
+      border-color: #0f7b55;
+      background:
+        radial-gradient(circle at 14px 14px, rgba(255,255,255,0.10) 2px, transparent 3px),
+        #075e54;
+      box-shadow: inset 0 0 0 8px rgba(255,255,255,0.08), 6px 6px 0 var(--ink);
+    }
+
+    .final-message::selection {
+      background: var(--mustard);
+      color: var(--ink);
+    }
+
+    .copy-row::after {
+      content: "✓✓";
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #dcf8c6;
+      color: #075e54;
+      font-weight: 950;
+      animation: stickerBounce 1.8s ease-in-out infinite;
+    }
+
+    .floating-label {
+      position: absolute;
+      z-index: 3;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: var(--pink);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-weight: 950;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      pointer-events: none;
+      animation: floaty 4s ease-in-out infinite;
+      opacity: 0.72;
+    }
+
+    .label-one { top: 122px; right: 8%; rotate: -8deg; }
+    .label-two,
+    .label-three,
+    .label-four { display: none; }
+
+    .loading-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      display: none;
+      place-items: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 18%, var(--pink) 0 70px, transparent 72px),
+        radial-gradient(circle at 78% 74%, var(--mint) 0 90px, transparent 92px),
+        repeating-linear-gradient(0deg, transparent 0 30px, rgba(28,27,41,0.08) 30px 32px),
+        #fff7e8;
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    .loading-panel.active {
+      display: grid;
+      animation: loadingShake 420ms ease 1;
+    }
+
+    .loading-stage {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 40px;
+      opacity: 0;
+      transform: scale(0.86) rotate(-4deg);
+      pointer-events: none;
+    }
+
+    .loading-stage h2 {
+      max-width: min(860px, 86vw);
+      border: 5px solid var(--ink);
+      border-radius: 18px;
+      padding: 22px 30px;
+      background: #fff;
+      box-shadow: 10px 10px 0 var(--ink);
+      font-size: clamp(1.8rem, 5vw, 4.8rem);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .loading-panel.active .stage-one { animation: comicStage 3300ms linear both; animation-delay: 0ms; }
+    .loading-panel.active .stage-two { animation: comicStage 3300ms linear both; animation-delay: 420ms; }
+    .loading-panel.active .stage-three { animation: comicStage 3300ms linear both; animation-delay: 840ms; }
+    .loading-panel.active .stage-four { animation: comicStage 3300ms linear both; animation-delay: 1260ms; }
+    .loading-panel.active .stage-five { animation: comicStage 3300ms linear both; animation-delay: 1680ms; }
+    .loading-panel.active .stage-six { animation: comicStage 3300ms linear both; animation-delay: 2100ms; }
+    .loading-panel.active .stage-seven { animation: comicStage 3300ms linear both; animation-delay: 2520ms; }
+    .loading-panel.active .stage-eight { animation: finalStage 3300ms linear both; animation-delay: 2920ms; }
+
+    .comic-sfx,
+    .alert-strip,
+    .mission-stamp {
+      border: 5px solid var(--ink);
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: var(--mustard);
+      box-shadow: 8px 8px 0 var(--ink);
+      font-weight: 950;
+      font-size: clamp(1.2rem, 3vw, 2.6rem);
+      text-transform: uppercase;
+      animation: wiggle 520ms ease-in-out infinite;
+    }
+
+    .stage-one {
+      background:
+        radial-gradient(circle, rgba(255,216,92,0.95) 0 80px, transparent 82px),
+        repeating-radial-gradient(circle, rgba(255,111,97,0.5) 0 14px, transparent 14px 28px);
+    }
+
+    .stage-two {
+      background: rgba(43, 36, 93, 0.96);
+      color: white;
+    }
+
+    .bubble-storm {
+      position: absolute;
+      inset: 0;
+    }
+
+    .bubble-storm span {
+      position: absolute;
+      border: 4px solid var(--ink);
+      border-radius: 24px 24px 24px 4px;
+      padding: 10px 14px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      font-weight: 950;
+      animation: flyBubble 900ms ease-in-out infinite;
+    }
+
+    .bubble-storm span:nth-child(1) { left: 10%; top: 22%; }
+    .bubble-storm span:nth-child(2) { right: 12%; top: 18%; animation-delay: 80ms; }
+    .bubble-storm span:nth-child(3) { left: 18%; bottom: 26%; animation-delay: 160ms; }
+    .bubble-storm span:nth-child(4) { right: 18%; bottom: 22%; animation-delay: 240ms; }
+    .bubble-storm span:nth-child(5) { left: 42%; top: 12%; animation-delay: 320ms; }
+    .bubble-storm span:nth-child(6) { right: 42%; bottom: 12%; animation-delay: 400ms; }
+
+    .mini-board {
+      position: relative;
+      width: min(620px, 86vw);
+      height: 360px;
+      border: 5px solid var(--ink);
+      background:
+        linear-gradient(transparent 31px, rgba(28, 27, 41, 0.10) 32px),
+        #fffdf4;
+      background-size: 100% 32px;
+      box-shadow: 10px 10px 0 var(--ink);
+      transform: rotate(-2deg);
+    }
+
+    .mini-board i {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 88px;
+      height: 88px;
+      border: 4px solid var(--ink);
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-style: normal;
+      font-weight: 950;
+      animation: stickerBounce 900ms ease-in-out infinite;
+    }
+
+    .mini-board i:nth-child(1) { left: 50px; top: 48px; }
+    .mini-board i:nth-child(2) { right: 60px; top: 68px; background: var(--mint); }
+    .mini-board i:nth-child(3) { left: 230px; bottom: 50px; background: var(--mustard); }
+    .mini-board i:nth-child(4) { right: 140px; bottom: 72px; background: var(--sky); }
+
+    .board-string {
+      position: absolute;
+      height: 5px;
+      background: #c42038;
+      transform-origin: left;
+    }
+
+    .board-string.one { width: 360px; left: 100px; top: 120px; rotate: 16deg; }
+    .board-string.two { width: 260px; left: 260px; bottom: 110px; rotate: -18deg; }
+
+    .stage-four {
+      background:
+        repeating-linear-gradient(45deg, var(--mustard) 0 26px, var(--ink) 26px 42px);
+    }
+
+    .alarm-light {
+      width: 96px;
+      height: 96px;
+      border: 5px solid var(--ink);
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 14px rgba(255,111,97,0.36), 0 0 42px var(--coral);
+      animation: alertBlink 420ms ease-in-out infinite;
+    }
+
+    .tiny-badge {
+      border: 4px solid var(--ink);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: var(--pink);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .money-tunnel {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+
+    .money-tunnel span {
+      border: 4px solid var(--ink);
+      border-radius: 8px;
+      padding: 12px 22px;
+      background: #dcf8c6;
+      box-shadow: 6px 6px 0 var(--ink);
+      font-size: 1.4rem;
+      font-weight: 950;
+      animation: moneySuck 800ms ease-in-out infinite;
+    }
+
+    .money-tunnel span:nth-child(2) { animation-delay: 160ms; }
+    .money-tunnel span:nth-child(3) { animation-delay: 320ms; }
+
+    .reactor-core {
+      width: min(280px, 56vw);
+      aspect-ratio: 1;
+      border: 7px solid var(--ink);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #fff 0 38px, var(--mustard) 39px 72px, var(--coral) 73px 110px, var(--lilac) 111px);
+      box-shadow: 0 0 0 18px rgba(255,216,92,0.35), 0 0 70px var(--coral), 10px 10px 0 var(--ink);
+      animation: spinSlow 1.2s linear infinite, reactorPulse 600ms ease-in-out infinite;
+    }
+
+    .comic-sfx.small { position: absolute; left: 12%; top: 20%; background: var(--sky); }
+    .comic-sfx.mid { position: absolute; right: 12%; top: 24%; background: var(--pink); }
+    .comic-sfx.tiny { position: absolute; bottom: 18%; left: 42%; background: var(--mint); font-size: 1rem; }
+
+    .brief-stack {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .brief-stack span {
+      min-width: 140px;
+      min-height: 110px;
+      display: grid;
+      place-items: center;
+      border: 4px solid var(--ink);
+      background: var(--mustard);
+      box-shadow: 7px 7px 0 var(--ink);
+      font-weight: 950;
+      text-transform: uppercase;
+      animation: stickyFly 700ms cubic-bezier(.2, 1.5, .4, 1) both;
+    }
+
+    .brief-stack span:nth-child(2) { background: var(--mint); animation-delay: 120ms; transform: rotate(3deg); }
+    .brief-stack span:nth-child(3) { background: var(--pink); animation-delay: 240ms; transform: rotate(-3deg); }
+
+    .stage-eight {
+      background:
+        radial-gradient(circle at 50% 50%, var(--mustard) 0 110px, transparent 112px),
+        repeating-radial-gradient(circle, rgba(255,111,97,0.42) 0 14px, transparent 15px 30px),
+        var(--sky);
+    }
+
+    .stage-eight h2 {
+      font-size: clamp(2.6rem, 8vw, 7rem);
+    }
+
+    .mission-stamp {
+      position: absolute;
+      bottom: 16%;
+      right: 12%;
+      background: var(--mint);
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 9px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .typing-dots i {
+      width: 16px;
+      height: 16px;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: var(--coral);
+      animation: stickerBounce 700ms ease-in-out infinite;
+    }
+
+    .typing-dots i:nth-child(2) { animation-delay: 120ms; background: var(--mustard); }
+    .typing-dots i:nth-child(3) { animation-delay: 240ms; background: var(--mint); }
+
+    .string-line {
+      position: absolute;
+      width: 44vw;
+      height: 4px;
+      background: #c42038;
+      transform-origin: left;
+      box-shadow: 0 0 0 2px rgba(28,27,41,0.18);
+      animation: stringMove 1.8s ease-in-out infinite;
+    }
+
+    .string-one { top: 28%; left: 12%; rotate: 18deg; }
+    .string-two { bottom: 30%; right: 10%; rotate: -24deg; }
+
+    .avatar-orbit {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border: 4px solid var(--ink);
+      border-radius: 50%;
+      background: var(--sky);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-weight: 950;
+      animation: orbitFloat 2.8s ease-in-out infinite;
+    }
+
+    .avatar-one { top: 20%; left: 22%; }
+    .avatar-two { top: 64%; left: 18%; animation-delay: 300ms; background: var(--pink); }
+    .avatar-three { top: 26%; right: 22%; animation-delay: 600ms; background: var(--mustard); }
+
+    @keyframes reactorPulse {
+      0%, 100% { transform: scale(1) rotate(-0.4deg); }
+      50% { transform: scale(1.015) rotate(0.4deg); }
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-2deg) translateY(-1px); }
+      75% { transform: rotate(2deg) translateY(-1px); }
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+
+    @keyframes stickyFly {
+      from { opacity: 0; transform: translate(-30px, 20px) rotate(-10deg) scale(0.9); }
+      to { opacity: 1; }
+    }
+
+    @keyframes bubblePop {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; }
+    }
+
+    @keyframes alertBlink {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.2) saturate(1.4); }
+    }
+
+    @keyframes stringMove {
+      0%, 100% { transform: translateX(0) scaleX(1); }
+      50% { transform: translateX(10px) scaleX(1.05); }
+    }
+
+    @keyframes orbitFloat {
+      0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+      50% { transform: translate(10px, -16px) rotate(6deg); }
+    }
+
+    @keyframes comicStage {
+      0% { opacity: 0; transform: translateX(80px) scale(0.82) rotate(-8deg); }
+      8% { opacity: 1; transform: translateX(0) scale(1.04) rotate(1deg); }
+      18% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+      26% { opacity: 0; transform: translateX(-90px) scale(1.08) rotate(7deg); }
+      100% { opacity: 0; transform: translateX(-90px) scale(1.08) rotate(7deg); }
+    }
+
+    @keyframes finalStage {
+      0%, 86% { opacity: 0; transform: scale(0.82) rotate(-7deg); }
+      92% { opacity: 1; transform: scale(1.08) rotate(1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes loadingShake {
+      0%, 100% { transform: translate(0, 0); }
+      18% { transform: translate(-8px, 5px); }
+      36% { transform: translate(7px, -4px); }
+      54% { transform: translate(-4px, -3px); }
+      72% { transform: translate(3px, 4px); }
+    }
+
+    @keyframes flyBubble {
+      0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+      50% { transform: translate(18px, -18px) rotate(3deg); }
+    }
+
+    @keyframes moneySuck {
+      0% { transform: translateX(-80px) scale(0.9) rotate(-5deg); opacity: 0; }
+      35%, 70% { transform: translateX(0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(100px) scale(0.4) rotate(12deg); opacity: 0; }
+    }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: rotate(10deg) scaleY(1); filter: brightness(1); }
+      45% { transform: rotate(17deg) scaleY(1.12) translateY(-2px); filter: brightness(1.2); }
+      70% { transform: rotate(7deg) scaleY(0.92); }
+    }
+
+    @keyframes maybeFloat {
+      0%, 100% { transform: translate(0, 0) rotate(8deg); }
+      50% { transform: translate(5px, -8px) rotate(-4deg); }
+    }
+
+    /* Short comic-page loading cutscene */
+    .loading-panel {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      gap: 14px;
+      padding: clamp(14px, 3vw, 32px);
+      align-items: stretch;
+      justify-items: stretch;
+    }
+
+    .loading-panel::before {
+      content: "CASE FILE: MESSY CHAT -> CLEAR PLAN";
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      translate: -50% 0;
+      z-index: 3;
+      border: 4px solid var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: var(--mustard);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-weight: 950;
+      font-size: clamp(0.8rem, 1.8vw, 1.1rem);
+      text-transform: uppercase;
+      animation: evidencePulse 520ms ease-in-out infinite;
+    }
+
+    .loading-stage {
+      position: relative;
+      inset: auto;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      border: 5px solid var(--ink);
+      border-radius: 16px;
+      background: #fffdf4;
+      box-shadow: 8px 8px 0 var(--ink);
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.92) rotate(-2deg);
+    }
+
+    .loading-stage::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.68) 48%, transparent 62%);
+      translate: -70% 0;
+      animation: panelSweep 900ms ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .loading-stage h2 {
+      max-width: none;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: clamp(0.95rem, 2.8vw, 2rem);
+      text-shadow: 2px 2px 0 var(--mustard);
+      z-index: 1;
+    }
+
+    .loading-panel.active .loading-stage {
+      animation: pagePanelFlash 2600ms cubic-bezier(.2, 1.2, .35, 1) both;
+    }
+
+    .loading-panel.active .stage-one { animation-delay: 0ms; }
+    .loading-panel.active .stage-two { animation-delay: 160ms; }
+    .loading-panel.active .stage-three { animation-delay: 300ms; }
+    .loading-panel.active .stage-four { animation-delay: 450ms; }
+    .loading-panel.active .stage-five { animation-delay: 600ms; }
+    .loading-panel.active .stage-six { animation-delay: 760ms; }
+    .loading-panel.active .stage-seven { animation-delay: 920ms; }
+    .loading-panel.active .stage-eight { animation: splashPanel 2300ms cubic-bezier(.2, 1.2, .35, 1) both; animation-delay: 1120ms; }
+
+    .stage-one {
+      grid-column: 1 / 6;
+      grid-row: 1 / 4;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,216,92,0.95) 0 62px, transparent 64px),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255,111,97,0.45) 0 12px, transparent 12px 24px),
+        #fffdf4;
+      transform: rotate(-2.5deg);
+    }
+
+    .stage-two {
+      grid-column: 6 / 13;
+      grid-row: 1 / 4;
+      background: #2b245d;
+      color: white;
+      transform: rotate(1.5deg);
+    }
+
+    .stage-three {
+      grid-column: 1 / 7;
+      grid-row: 4 / 7;
+      transform: rotate(1deg);
+    }
+
+    .stage-four {
+      grid-column: 7 / 10;
+      grid-row: 4 / 7;
+      background:
+        repeating-linear-gradient(45deg, var(--mustard) 0 18px, var(--ink) 18px 30px);
+      transform: rotate(-1.5deg);
+    }
+
+    .stage-five {
+      grid-column: 10 / 13;
+      grid-row: 4 / 7;
+      background: #dcf8c6;
+      transform: rotate(2deg);
+    }
+
+    .stage-six {
+      grid-column: 1 / 5;
+      grid-row: 7 / 9;
+      background: var(--lilac);
+      transform: rotate(-1deg);
+    }
+
+    .stage-seven {
+      grid-column: 5 / 9;
+      grid-row: 7 / 9;
+      background: var(--sky);
+      transform: rotate(1.2deg);
+    }
+
+    .stage-eight {
+      grid-column: 9 / 13;
+      grid-row: 7 / 9;
+      background:
+        radial-gradient(circle at 50% 50%, var(--mustard) 0 62px, transparent 64px),
+        repeating-radial-gradient(circle, rgba(255,111,97,0.36) 0 10px, transparent 11px 22px),
+        #fffdf4;
+      transform: rotate(-1.5deg);
+    }
+
+    .stage-eight h2 {
+      font-size: clamp(1.3rem, 3vw, 2.4rem);
+      text-shadow: 3px 3px 0 var(--pink);
+    }
+
+    .comic-sfx,
+    .alert-strip,
+    .mission-stamp {
+      position: relative;
+      z-index: 2;
+      box-shadow: 5px 5px 0 var(--ink);
+      font-size: clamp(0.85rem, 2vw, 1.5rem);
+    }
+
+    .stage-one .comic-sfx {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+    }
+
+    .bubble-storm span {
+      border-width: 3px;
+      font-size: clamp(0.72rem, 1.4vw, 0.98rem);
+      animation: flyBubble 680ms ease-in-out infinite;
+    }
+
+    .mini-board {
+      width: min(360px, 100%);
+      height: 185px;
+      border-width: 4px;
+      box-shadow: 5px 5px 0 var(--ink);
+      transform: rotate(-1deg);
+    }
+
+    .mini-board i {
+      width: 56px;
+      height: 56px;
+      border-width: 3px;
+      font-size: 0.78rem;
+    }
+
+    .mini-board i:nth-child(1) { left: 26px; top: 26px; }
+    .mini-board i:nth-child(2) { right: 30px; top: 30px; }
+    .mini-board i:nth-child(3) { left: 128px; bottom: 20px; }
+    .mini-board i:nth-child(4) { right: 92px; bottom: 28px; }
+    .board-string.one { width: 210px; left: 62px; top: 70px; rotate: 16deg; }
+    .board-string.two { width: 150px; left: 146px; bottom: 60px; rotate: -18deg; }
+
+    .alarm-light {
+      width: 54px;
+      height: 54px;
+      border-width: 4px;
+      margin: 0;
+    }
+
+    .tiny-badge {
+      z-index: 1;
+      font-size: 0.72rem;
+    }
+
+    .money-tunnel span {
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      animation-duration: 620ms;
+    }
+
+    .reactor-core {
+      width: min(138px, 72%);
+      border-width: 5px;
+      box-shadow: 0 0 0 10px rgba(255,216,92,0.35), 0 0 42px var(--coral), 6px 6px 0 var(--ink);
+    }
+
+    .comic-sfx.small { left: 8%; top: 12%; }
+    .comic-sfx.mid { right: 8%; top: 16%; }
+    .comic-sfx.tiny { bottom: 10%; left: 38%; }
+
+    .brief-stack {
+      gap: 8px;
+    }
+
+    .brief-stack span {
+      min-width: 76px;
+      min-height: 58px;
+      border-width: 3px;
+      box-shadow: 4px 4px 0 var(--ink);
+      font-size: 0.72rem;
+    }
+
+    .mission-stamp {
+      right: 8px;
+      bottom: 8px;
+      font-size: 0.72rem;
+    }
+
+    @keyframes pagePanelFlash {
+      0% { opacity: 0; filter: brightness(2); transform: scale(0.82) rotate(-6deg); }
+      16% { opacity: 1; filter: brightness(1.32); transform: scale(1.035) rotate(1deg); }
+      34%, 100% { opacity: 1; filter: brightness(1); }
+    }
+
+    @keyframes splashPanel {
+      0%, 22% { opacity: 0; filter: brightness(2.2); transform: scale(0.72) rotate(8deg); }
+      45% { opacity: 1; filter: brightness(1.45); transform: scale(1.1) rotate(-2deg); }
+      75%, 100% { opacity: 1; filter: brightness(1); transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes panelSweep {
+      0% { translate: -80% 0; }
+      60%, 100% { translate: 80% 0; }
+    }
+
+    @keyframes evidencePulse {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.04) rotate(1deg); }
+    }
+
+    @media (max-width: 1050px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      textarea {
+        min-height: 360px;
+      }
+
+      .loading-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(4, minmax(120px, 1fr));
+      }
+
+      .loading-stage {
+        grid-column: auto !important;
+        grid-row: auto !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 14px;
+      }
+
+      .topbar, .panel-head, .input-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .samples, .dashboard-grid, .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .module,
+      .module.wide {
+        grid-column: auto !important;
+        transform: rotate(0deg) !important;
+      }
+
+      .panel-head {
+        gap: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">?</div>
+        <div>
+          <h1>Too Many Maybes</h1>
+          <p class="subtitle">Paste group-chat confusion. Get owners, questions, money, and the next move.</p>
+          <div class="maybe-cloud" aria-hidden="true">
+            <span>maybe?</span>
+            <span>idk</span>
+            <span>later?</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="status-pill"><span class="dot"></span><span id="analysisStatus">Auto-analyzing</span></span>
+        <button class="primary-btn" id="analyzeButton" type="button">Make It Make Sense</button>
+      </div>
+    </header>
+
+    <section class="workspace" aria-label="Group chat analyzer">
+      <div class="input-zone">
+        <section class="input-panel" aria-labelledby="inputTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="inputTitle">Drop The Chat</h2>
+            <span class="tiny" id="lineCount">0 lines</span>
+          </div>
+          <div class="samples" aria-label="Sample chats">
+            <button class="sample-btn" type="button" data-sample="goa">Goa Trip</button>
+            <button class="sample-btn" type="button" data-sample="chores">Flatmate Chores</button>
+            <button class="sample-btn" type="button" data-sample="hackathon">Hackathon Team</button>
+            <button class="sample-btn" type="button" data-sample="birthday">Birthday Plan</button>
+            <button class="sample-btn" type="button" data-sample="startup">Startup Brainstorm</button>
+          </div>
+          <textarea id="chatInput" spellcheck="true" aria-label="Group chat text" placeholder="Paste the messy group chat here..."></textarea>
+          <div class="input-footer">
+            <span class="tiny">Runs locally. No backend. Just pattern spotting.</span>
+            <button class="ghost-btn" id="clearButton" type="button">Clear</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="dashboard" aria-label="Generated command center dashboard">
+        <section class="meter-card" aria-labelledby="chaosTitle">
+          <div class="meter-top">
+            <span class="meter-label" id="chaosTitle">Mess Meter</span>
+            <span class="meter-value" id="chaosText">Calm-ish</span>
+          </div>
+          <div class="track" aria-hidden="true"><div class="bar" id="chaosBar"></div></div>
+          <span class="tiny" id="chaosNote">Waiting for the chat blast.</span>
+        </section>
+
+        <div class="tag-row" id="tagRow" aria-label="Detected tags"></div>
+
+        <div class="quick-actions" aria-label="Quick actions">
+          <button class="mini-btn" id="focusButton" type="button">Must-do bits</button>
+          <button class="mini-btn" id="copyPollsButton" type="button">Copy polls</button>
+          <button class="mini-btn" id="copyOwnersButton" type="button">Copy owners</button>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="module wide" aria-labelledby="summaryTitle">
+            <div class="module-header">
+              <h2 id="summaryTitle">Plan Summary</h2>
+              <span class="module-kicker">Brief</span>
+            </div>
+            <div class="module-body summary-grid" id="summaryGrid"></div>
+          </section>
+
+          <section class="module" aria-labelledby="ownersTitle">
+            <div class="module-header">
+              <h2 id="ownersTitle">Who Does What</h2>
+              <span class="module-kicker">Owners</span>
+            </div>
+            <div class="module-body">
+              <ul class="list" id="ownersList"></ul>
+            </div>
+          </section>
+
+          <section class="module" aria-labelledby="dramaTitle">
+            <div class="module-header">
+              <h2 id="dramaTitle">Drama Radar</h2>
+              <span class="module-kicker">Uh oh?</span>
+            </div>
+            <div class="module-body">
+              <ul class="list" id="dramaList"></ul>
+            </div>
+          </section>
+
+          <section class="module" aria-labelledby="questionsTitle">
+            <div class="module-header">
+              <h2 id="questionsTitle">Open Questions</h2>
+              <span class="module-kicker">Questions</span>
+            </div>
+            <div class="module-body">
+              <ul class="list" id="questionsList"></ul>
+            </div>
+          </section>
+
+          <section class="module" aria-labelledby="pollTitle">
+            <div class="module-header">
+              <h2 id="pollTitle">Poll Ideas</h2>
+              <span class="module-kicker">Votes</span>
+            </div>
+            <div class="module-body poll-grid" id="pollGrid"></div>
+          </section>
+
+          <section class="module wide" aria-labelledby="budgetTitle">
+            <div class="module-header">
+              <h2 id="budgetTitle">Budget Splitter</h2>
+              <span class="module-kicker">Money</span>
+            </div>
+            <div class="module-body">
+              <ul class="list" id="budgetList"></ul>
+            </div>
+          </section>
+
+          <section class="module wide" aria-labelledby="finalTitle">
+            <div class="module-header">
+              <h2 id="finalTitle">Sendable Message</h2>
+              <span class="module-kicker">WhatsApp Ready</span>
+            </div>
+            <div class="module-body">
+              <div class="copy-row">
+                <span class="copy-status" id="copyStatus">Ready to paste.</span>
+                <button class="primary-btn" id="copyButton" type="button">Copy Final Message</button>
+              </div>
+              <pre class="final-message" id="finalMessage"></pre>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </section>
+
+    <div class="floating-label label-one">too many maybes</div>
+    <div class="floating-label label-two">group chat detected</div>
+    <div class="floating-label label-three">locked in</div>
+    <div class="floating-label label-four">certified chaos</div>
+
+    <section class="loading-panel" id="loadingPanel" aria-live="polite">
+      <div class="loading-stage stage-one">
+        <p class="comic-sfx">KRAK!</p>
+        <h2>CHAT ENTERS THE CASE FILE</h2>
+      </div>
+
+      <div class="loading-stage stage-two">
+        <p class="alert-strip">CLUES FOUND</p>
+        <div class="bubble-storm">
+          <span>maybe</span>
+          <span>not sure</span>
+          <span>who is doing that?</span>
+          <span>confirm pls</span>
+          <span>bro</span>
+          <span>later</span>
+        </div>
+      </div>
+
+      <div class="loading-stage stage-three">
+        <h2>CONNECTING NAMES TO TASKS</h2>
+        <div class="mini-board">
+          <i>Aman</i><i>Riya</i><i>?</i><i>Budget</i>
+          <b class="board-string one"></b>
+          <b class="board-string two"></b>
+        </div>
+      </div>
+
+      <div class="loading-stage stage-four">
+        <p class="alarm-light"></p>
+        <h2>MARKING RISKY MAYBES</h2>
+        <span class="tiny-badge">tiny fire detected</span>
+      </div>
+
+      <div class="loading-stage stage-five">
+        <h2>SCANNING MONEY MENTIONS</h2>
+        <div class="money-tunnel"><span>₹350</span><span>12k</span><span>700 each</span></div>
+      </div>
+
+      <div class="loading-stage stage-six">
+        <p class="comic-sfx small">SORT</p>
+        <p class="comic-sfx mid">GROUP</p>
+        <p class="comic-sfx tiny">LOCK</p>
+        <div class="reactor-core"></div>
+      </div>
+
+      <div class="loading-stage stage-seven">
+        <h2>BUILDING THE BRIEF</h2>
+        <div class="brief-stack"><span>tasks</span><span>questions</span><span>polls</span></div>
+      </div>
+
+      <div class="loading-stage stage-eight">
+        <h2>MISSION BRIEFING READY</h2>
+        <p class="mission-stamp">mission accepted</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const samples = {
+      goa: `Aisha: ok Goa plan is happening right??
+Rohan: I can book the Airbnb if everyone confirms by tonight
+Kabir: budget should be under 12k each pls
+Meera: dates 14-17 July works for me but train tickets are getting expensive
+Dev: maybe we rent scooters there?
+Aisha: who is checking flights vs train?
+Rohan: I'll handle stay, someone please do transport
+Kabir: also we need to decide north or south Goa
+Meera: I can make a packing list and collect ID proofs
+Dev: I might be late confirming leave, should know tomorrow`,
+      chores: `Nia: kitchen is becoming a science project
+Arjun: I cleaned last Sunday so not me today
+Sam: I'll take trash if someone does dishes
+Tara: rent due Friday, electricity bill is 2860 total
+Nia: can we split groceries? I paid 1900 yesterday
+Arjun: we need a rotation otherwise this will become a TED Talk
+Sam: who is calling plumber for bathroom leak?
+Tara: I can pay landlord but everyone send before Thursday night`,
+      hackathon: `Maya: team name still undecided lol
+Ishaan: deadline is Sunday 6pm, demo at 4
+Zoe: I can do frontend and pitch deck
+Ravi: backend APIs are half done, auth is risky
+Maya: someone needs to handle dataset cleanup
+Ishaan: budget for domain maybe 900, only if deploy works
+Zoe: we need final problem statement by tonight
+Ravi: I'll deploy if Maya sends env vars
+Maya: not sure about judging criteria, ask organizers?`,
+      birthday: `Sid: Priya birthday surprise on Saturday?
+Anu: venue maybe rooftop or karaoke, decide fast
+Kabir: cake budget 1500 max
+Leena: I can order cake and decorations
+Sid: who is inviting college friends?
+Anu: I will make playlist
+Kabir: restaurant needs advance booking by tomorrow
+Leena: gift split maybe 700 each if everyone joins
+Sid: final time 8pm? not confirmed with Priya's sister`,
+      startup: `Neel: idea - AI tool for doctors to summarize patient calls
+Jaya: need to validate with 10 clinics before building
+Omar: I can make landing page this week
+Ritu: compliance is not optional, patient data is scary
+Neel: pricing maybe 4999/month? unclear
+Jaya: who owns user interviews?
+Omar: domain + ads could cost 6000 for test
+Ritu: need decide B2B vs individual doctors
+Neel: let's pitch on Friday if deck is ready`
+    };
+
+    const chatInput = document.querySelector("#chatInput");
+    const analyzeButton = document.querySelector("#analyzeButton");
+    const clearButton = document.querySelector("#clearButton");
+    const copyButton = document.querySelector("#copyButton");
+    const focusButton = document.querySelector("#focusButton");
+    const copyPollsButton = document.querySelector("#copyPollsButton");
+    const copyOwnersButton = document.querySelector("#copyOwnersButton");
+    const copyStatus = document.querySelector("#copyStatus");
+    const analysisStatus = document.querySelector("#analysisStatus");
+    const lineCount = document.querySelector("#lineCount");
+    const dashboard = document.querySelector(".dashboard");
+    const loadingPanel = document.querySelector("#loadingPanel");
+    let latestResult = null;
+    let analysisTimer = null;
+
+    const els = {
+      chaosText: document.querySelector("#chaosText"),
+      chaosBar: document.querySelector("#chaosBar"),
+      chaosNote: document.querySelector("#chaosNote"),
+      tagRow: document.querySelector("#tagRow"),
+      summaryGrid: document.querySelector("#summaryGrid"),
+      ownersList: document.querySelector("#ownersList"),
+      dramaList: document.querySelector("#dramaList"),
+      questionsList: document.querySelector("#questionsList"),
+      pollGrid: document.querySelector("#pollGrid"),
+      budgetList: document.querySelector("#budgetList"),
+      finalMessage: document.querySelector("#finalMessage")
+    };
+
+    const topicRules = [
+      { label: "Trip", words: ["trip", "goa", "hotel", "airbnb", "flight", "train", "tickets", "packing", "scooter", "cab", "bus", "stay", "beach", "travel", "leave"] },
+      { label: "Chores", words: ["kitchen", "trash", "dishes", "rent", "groceries", "plumber", "landlord", "clean", "maid", "cook", "electricity", "wifi", "bill"] },
+      { label: "Hackathon", words: ["hackathon", "demo", "frontend", "backend", "deploy", "dataset", "pitch", "organizers", "github", "repo", "api", "deadline"] },
+      { label: "Birthday", words: ["birthday", "cake", "venue", "gift", "surprise", "playlist", "decorations", "party", "invite", "restaurant"] },
+      { label: "Startup", words: ["startup", "clinics", "pricing", "customers", "landing page", "validate", "compliance", "b2b", "users", "mvp", "market", "pitch"] },
+      { label: "Meetup", words: ["meet", "meeting", "hangout", "movie", "dinner", "lunch", "cafe", "where", "when", "time"] },
+      { label: "Project", words: ["project", "assignment", "presentation", "slides", "submit", "review", "work", "team", "task"] }
+    ];
+
+    const vaguePatterns = [
+      "maybe", "might", "probably", "should", "not sure", "unclear", "someone", "anyone", "idk", "lets see", "let's see",
+      "later", "soon", "let's see", "tentative", "if everyone", "need to decide"
+    ];
+
+    const responsibilityPatterns = [
+      /\b(?:i'll|i will|i can|i’ll|i can)\b/i,
+      /\b(?:can handle|will handle|handle|own|book|order|make|pay|call|deploy|clean|collect|ask|send|create)\b/i
+    ];
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function unique(values) {
+      return [...new Set(values.filter(Boolean))];
+    }
+
+    function sentenceCase(text) {
+      const clean = text.trim().replace(/\s+/g, " ");
+      return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : clean;
+    }
+
+    function escapeRegExp(value) {
+      return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function cleanChatLine(raw) {
+      return raw
+        .replace(/^\u200e+/, "")
+        .replace(/<media omitted>/ig, "media")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseImportedLine(raw, index, previousSpeaker = "") {
+      const line = cleanChatLine(raw);
+      const patterns = [
+        /^\[?\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4},?\s+\d{1,2}:\d{2}(?:\s?[AP]M)?\]?\s*[-–]\s*([^:]{1,32}):\s*(.+)$/i,
+        /^\[?\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4},?\s+\d{1,2}:\d{2}(?:\s?[AP]M)?\]?\s*([^:]{1,32}):\s*(.+)$/i,
+        /^([^:]{1,32}):\s*(.+)$/,
+        /^([^—–-]{2,32})\s+[—–-]\s+(.+)$/
+      ];
+
+      for (const pattern of patterns) {
+        const match = line.match(pattern);
+        if (match) {
+          return {
+            index,
+            raw,
+            speaker: match[1].trim().replace(/^~/, ""),
+            message: match[2].trim()
+          };
+        }
+      }
+
+      const discordMatch = line.match(/^([A-Za-z][\w .]{1,24})\s+(?:Today|Yesterday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+at\s+\d{1,2}:\d{2}\s*(?:AM|PM)?\s+(.+)$/i);
+      if (discordMatch) {
+        return {
+          index,
+          raw,
+          speaker: discordMatch[1].trim(),
+          message: discordMatch[2].trim()
+        };
+      }
+
+      return {
+        index,
+        raw,
+        speaker: previousSpeaker,
+        message: line
+      };
+    }
+
+    function parseLines(text) {
+      const parsed = [];
+      text
+        .split(/\n+/)
+        .map(cleanChatLine)
+        .filter(Boolean)
+        .forEach((raw, index) => {
+          if (/^(messages and calls|end-to-end encrypted|you deleted this message)/i.test(raw)) return;
+          const line = parseImportedLine(raw, index, parsed.length ? parsed[parsed.length - 1].speaker : "");
+          if (!line.speaker && parsed.length && !/[?.!]$/.test(parsed[parsed.length - 1].message)) {
+            parsed[parsed.length - 1].message += ` ${line.message}`;
+          } else {
+            parsed.push(line);
+          }
+        });
+
+      return parsed.filter(line => line.message && !/^(ok|haha|lol|lmao|yes|no|hmm)$/i.test(line.message));
+    }
+
+    function detectTopic(text) {
+      const lower = text.toLowerCase();
+      if (/\b(movie|dinner|lunch|cafe|hangout|meetup)\b/.test(lower)) return "Meetup";
+      const scored = topicRules.map(rule => ({
+        label: rule.label,
+        score: rule.words.reduce((count, word) => count + (lower.includes(word) ? 1 : 0), 0)
+      })).sort((a, b) => b.score - a.score);
+      if (scored[0].score === 0) return "General coordination";
+      return scored[0].label;
+    }
+
+    function detectUrgency(text) {
+      const lower = text.toLowerCase();
+      if (/\b(today|tonight|tomorrow|deadline|asap|urgent|before|due|fast)\b/.test(lower)) return "High";
+      if (/\b(this week|friday|saturday|sunday|monday|tuesday|wednesday|thursday)\b/.test(lower)) return "Medium";
+      return "Low";
+    }
+
+    function extractMoney(text) {
+      const moneyMatches = text.match(/(?:₹|rs\.?|inr)?\s?\d{2,7}(?:,\d{3})*(?:\s?(?:k|lakh|lakhs))?|\d{2,7}\s?(?:each|per person|pp)/gi) || [];
+      return unique(moneyMatches.map(item => item.trim()).filter(item => /\d/.test(item)));
+    }
+
+    function detectDates(text) {
+      const dates = text.match(/\b(?:today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jan|feb|mar|apr|may|jun|july|aug|sep|oct|nov|dec|january|february|march|april|june|august|september|october|november|december|\d{1,2}(?:st|nd|rd|th)?(?:\s?-\s?\d{1,2})?)\b/gi) || [];
+      return unique(dates.map(sentenceCase)).slice(0, 6);
+    }
+
+    function extractPeople(lines) {
+      const speakers = lines.map(line => line.speaker).filter(Boolean);
+      const mentioned = lines.flatMap(line => {
+        const atNames = (line.message.match(/@\w{2,18}/g) || []).map(name => name.slice(1));
+        const actionName = line.message.match(/\b([A-Z][a-z]{2,14})\b\s+(?:book|call|send|check|make|bring|buy|pay|ask|collect|confirm|invite|clean|post|finish|submit|order|arrange|choose)\b/);
+        return [...atNames, actionName ? actionName[1] : ""];
+      });
+      return unique([...speakers, ...mentioned]).slice(0, 12);
+    }
+
+    function compactTask(message) {
+      return sentenceCase(message
+        .replace(/^i(?:'ll| will| can|’ll| am going to)\s+/i, "")
+        .replace(/^can\s+/i, "")
+        .replace(/^will\s+/i, "")
+        .replace(/\b(pls|please|bro|guys|yaar)\b/ig, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120));
+    }
+
+    function extractOwners(lines, people) {
+      const tasks = [];
+
+      lines.forEach(line => {
+        const message = line.message;
+        const lower = message.toLowerCase();
+        const hasResponsibility = responsibilityPatterns.some(pattern => pattern.test(message));
+        const asksForOwner = /\b(who|someone|anyone)\b/i.test(message) && /\b(handle|do|book|call|send|check|own|make|invite|clean|pay|ask|collect)\b/i.test(message);
+        const namedOwner = people.find(person => {
+          const first = person.split(/\s+/)[0];
+          return first && new RegExp(`^${escapeRegExp(first)}\\b`, "i").test(message) && /\b(book|call|send|check|make|bring|buy|pay|ask|collect|confirm|invite|clean|post|finish|submit|order|arrange)\b/i.test(message);
+        });
+
+        if (namedOwner) {
+          tasks.push({
+            owner: namedOwner,
+            task: compactTask(message.replace(new RegExp(`^${escapeRegExp(namedOwner.split(/\s+/)[0])}\\b[:,]?\\s*`, "i"), "")),
+            source: message
+          });
+        } else if (hasResponsibility && line.speaker) {
+          tasks.push({
+            owner: line.speaker,
+            task: compactTask(message),
+            source: message
+          });
+        } else if (asksForOwner || /\b(someone|anyone)\b/i.test(message)) {
+          tasks.push({
+            owner: "Needs a brave volunteer",
+            task: compactTask(message.replace(/\?+$/, "")),
+            source: message
+          });
+        } else if (/\bneed(?:s)? to\b/i.test(message) && !lower.includes("decide")) {
+          tasks.push({
+            owner: "Needs a brave volunteer",
+            task: compactTask(message),
+            source: message
+          });
+        }
+      });
+
+      if (!tasks.length) {
+        tasks.push({
+          owner: "Needs a brave volunteer",
+          task: "Turn vibes into assigned tasks",
+          source: "No clear owners found"
+        });
+      }
+
+      return tasks
+        .filter((task, index, all) => all.findIndex(other => other.owner === task.owner && other.task === task.task) === index)
+        .slice(0, 8);
+    }
+
+    function extractQuestions(lines, topic, dates, money) {
+      const explicit = lines
+        .filter(line => line.message.includes("?"))
+        .map(line => sentenceCase(line.message.replace(/\?+$/, "?")));
+
+      const inferred = [];
+      const lower = lines.map(line => line.message.toLowerCase()).join(" ");
+
+      if (/\bdecide|choice|choose|final|venue|north|south|b2b|individual\b/.test(lower)) {
+        inferred.push("What is the final decision everyone is committing to?");
+      }
+      if (!dates.length && /\b(plan|trip|meet|party|demo|pitch|book)\b/.test(lower)) {
+        inferred.push("What date and time are locked?");
+      }
+      if (!money.length && /\b(split|pay|budget|cost|book|buy|order)\b/.test(lower)) {
+        inferred.push("What budget works for everyone?");
+      }
+      if (topic === "General coordination") {
+        inferred.push("Who is the final decision-maker for this plan?");
+      }
+
+      return unique([...explicit, ...inferred]).slice(0, 7);
+    }
+
+    function detectDrama(lines, money, dates) {
+      const risks = [];
+
+      lines.forEach(line => {
+        const message = line.message;
+        const lower = message.toLowerCase();
+        const matched = vaguePatterns.find(pattern => lower.includes(pattern));
+        if (matched) {
+          risks.push({
+            label: matched === "maybe" || matched === "might" ? "Suspicious" : "Mildly on fire",
+            title: `Vague: "${matched}"`,
+            text: message
+          });
+        }
+        if (/\bdecide|final|choose|confirm|not confirmed|undecided\b/i.test(message)) {
+          risks.push({
+            label: "Decide before drama",
+            title: "Pick one",
+            text: message
+          });
+        }
+        if (/\brisky|expensive|scary|leak|deadline|advance booking|due\b/i.test(message)) {
+          risks.push({
+            label: "Mildly on fire",
+            title: "Watch this",
+            text: message
+          });
+        }
+      });
+
+      if (!money.length) {
+        risks.push({
+          label: "Chill",
+          title: "No money mentioned",
+          text: "Fine until booking starts."
+        });
+      }
+
+      if (!dates.length) {
+        risks.push({
+          label: "Suspicious",
+          title: "Date missing",
+          text: "No date locked yet."
+        });
+      }
+
+      if (!risks.length) {
+        risks.push({
+          label: "Chill",
+          title: "Low drama",
+          text: "Looks calm. Nice."
+        });
+      }
+
+      return risks.slice(0, 8);
+    }
+
+    function makePolls(topic, questions, money, dates, text) {
+      const lower = text.toLowerCase();
+      const polls = [];
+
+      if (dates.length || /\bdate|time|deadline|saturday|sunday|friday|tomorrow|tonight\b/.test(lower)) {
+        polls.push({
+          title: "Pick final date/time",
+          options: dates.slice(0, 3).length ? dates.slice(0, 3) : ["Today", "Tomorrow", "This weekend"]
+        });
+      }
+      if (money.length || /\bbudget|cost|split|pay|price|expensive\b/.test(lower)) {
+        polls.push({
+          title: "Choose budget comfort zone",
+          options: money.slice(0, 3).length ? money.slice(0, 3) : ["Low spend", "Medium spend", "Worth-it spend"]
+        });
+      }
+      if (/\bvenue|place|airbnb|hotel|restaurant|rooftop|karaoke|north|south|domain|b2b\b/.test(lower)) {
+        polls.push({
+          title: topic === "Trip" ? "Choose location base" : "Vote on venue / direction",
+          options: topic === "Trip" ? ["North", "South", "Best deal"] : ["Option A", "Option B", "Ask one expert"]
+        });
+      }
+
+      questions.slice(0, 2).forEach(question => {
+        if (polls.length < 4) {
+          polls.push({
+            title: question.replace(/\?$/, ""),
+            options: ["Yes", "No", "Need more info"]
+          });
+        }
+      });
+
+      if (!polls.length) {
+        polls.push({
+          title: "What should we decide first?",
+          options: ["Date", "Owner", "Budget", "Scope"]
+        });
+      }
+
+      return polls.slice(0, 3);
+    }
+
+    function makeBudgetSuggestions(money, lines) {
+      if (!money.length) return [];
+
+      const people = unique(lines.map(line => line.speaker)).filter(Boolean);
+      const payerLines = lines.filter(line => /\bpaid|pay|budget|cost|split|bill|rent|advance|domain|ads|gift|cake\b/i.test(line.message));
+
+      return money.slice(0, 6).map((amount, index) => {
+        const source = payerLines[index] || payerLines[0] || lines[index] || {};
+        const owner = source.speaker || "Group";
+        const split = people.length > 1 ? `Split across ${people.length} people.` : "Split evenly once the list exists.";
+        return {
+          title: `${amount} mentioned by ${owner}`,
+          text: split
+        };
+      });
+    }
+
+    function summarize(topic, lines, dates, money, questions, owners, drama) {
+      const status = questions.length > 2 || drama.some(risk => risk.label !== "Chill")
+        ? "Needs decisions"
+        : "Mostly organized";
+
+      const confidence = Math.max(42, Math.min(96,
+        58 + (owners.length * 4) + (dates.length ? 8 : -5) + (money.length ? 6 : 0) - (questions.length * 3)
+      ));
+
+      const what = {
+        Trip: "Trip plan",
+        Chores: "Home chores and bills",
+        Hackathon: "Hackathon plan",
+        Birthday: "Birthday plan",
+        Startup: "Startup idea plan",
+        Meetup: "Meetup plan",
+        Project: "Project plan",
+        "General coordination": "Group plan"
+      }[topic] || "Group plan";
+
+      const noteParts = [
+        `${owners.length} owner${owners.length === 1 ? "" : "s"}`,
+        `${questions.length} question${questions.length === 1 ? "" : "s"} open`,
+        money.length ? `${money.length} money clue${money.length === 1 ? "" : "s"}` : "no money clues"
+      ];
+      const note = `Found ${noteParts.join(", ")}. Next: assign missing owners and answer the open questions.`;
+
+      return { what, status, confidence, note };
+    }
+
+    function calculateChaos(lines, questions, drama, money, dates) {
+      const vagueCount = drama.filter(risk => risk.label !== "Chill").length;
+      const speakerCount = unique(lines.map(line => line.speaker)).length;
+      const score = Math.max(8, Math.min(100,
+        (lines.length * 3) + (questions.length * 8) + (vagueCount * 10) + (speakerCount * 4) + (money.length * 3) - (dates.length * 3)
+      ));
+
+      let label = "Chill 😎";
+      let note = "Manageable. No panic siren.";
+      if (score > 88) {
+        label = "Call The Group Chat Lawyer 🚨";
+        note = "Emergency meeting. Snacks optional.";
+      } else if (score > 72) {
+        label = "Tiny Fire 🔥";
+        note = "Too many maybes. Assign owners now.";
+      } else if (score > 48) {
+        label = "Side-Eye 👀";
+        note = "A plan exists. It needs decisions.";
+      } else if (score < 25) {
+        label = "Chill 😎";
+        note = "Low chaos. Rare.";
+      }
+
+      return { score, label, note };
+    }
+
+    function analyze(text) {
+      const lines = parseLines(text);
+      const messageText = lines.map(line => line.message).join("\n");
+      const topic = detectTopic(messageText);
+      const urgency = detectUrgency(messageText);
+      const money = extractMoney(messageText);
+      const dates = detectDates(messageText);
+      const people = extractPeople(lines);
+      const owners = extractOwners(lines, people);
+      const questions = extractQuestions(lines, topic, dates, money);
+      const drama = detectDrama(lines, money, dates);
+      const polls = makePolls(topic, questions, money, dates, messageText);
+      const budget = makeBudgetSuggestions(money, lines);
+      const summary = summarize(topic, lines, dates, money, questions, owners, drama);
+      const chaos = calculateChaos(lines, questions, drama, money, dates);
+      const hasUnresolved = questions.length || drama.some(risk => risk.label === "Decide before drama");
+
+      return {
+        lines,
+        topic,
+        urgency,
+        money,
+        dates,
+        people,
+        owners,
+        questions,
+        drama,
+        polls,
+        budget,
+        summary,
+        chaos,
+        tags: [
+          { type: "topic", label: `Topic: ${topic}` },
+          { type: "urgency", label: `People: ${people.length || "?"}` },
+          { type: "budget", label: money.length ? `Money: ${money.length}` : "Money: none" },
+          { type: "decisions", label: hasUnresolved ? "Needs votes" : "Looks tidy" }
+        ]
+      };
+    }
+
+    function renderMetric(label, value) {
+      return `<div class="metric"><span class="metric-label">${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
+    }
+
+    function renderList(el, items, emptyText, mapper) {
+      if (!items.length) {
+        el.innerHTML = `<li class="empty-state">${escapeHtml(emptyText)}</li>`;
+        return;
+      }
+      el.innerHTML = items.map(mapper).join("");
+    }
+
+    function riskClass(label) {
+      if (label === "Suspicious") return "suspicious";
+      if (label === "Mildly on fire") return "fire";
+      if (label === "Decide before drama") return "decide";
+      return "";
+    }
+
+    function buildFinalMessage(result) {
+      const ownersText = result.owners
+        .slice(0, 4)
+        .map(item => `- ${item.owner}: ${item.task}`)
+        .join("\n");
+      const pendingText = result.questions.length
+        ? result.questions.slice(0, 4).map(item => `- ${item}`).join("\n")
+        : "- No major open questions.";
+      const budgetText = result.money.length
+        ? `Budget: ${result.money.slice(0, 3).join(", ")}.`
+        : "Budget: no drama yet.";
+      const decisionText = result.dates.length
+        ? `Time: ${result.dates.slice(0, 3).join(", ")}.`
+        : "Time: not locked.";
+
+      return `Quick update: ${result.summary.what}
+Status: ${result.summary.status}
+${decisionText}
+${budgetText}
+
+Who does what:
+${ownersText}
+
+Questions:
+${pendingText}
+
+Next: confirm owners and answer the questions above.`;
+    }
+
+    function render(result) {
+      els.chaosText.textContent = `${result.chaos.label} (${result.chaos.score}%)`;
+      els.chaosBar.style.width = `${result.chaos.score}%`;
+      els.chaosNote.textContent = result.chaos.note;
+
+      els.tagRow.innerHTML = result.tags
+        .map(tag => `<span class="tag ${tag.type}">${escapeHtml(tag.label)}</span>`)
+        .join("");
+
+      els.summaryGrid.innerHTML = [
+        renderMetric("Plan", result.summary.what),
+        renderMetric("Status", result.summary.status),
+        renderMetric("Confidence", `${result.summary.confidence}%`),
+        `<div class="brief-note">${escapeHtml(result.summary.note)}</div>`
+      ].join("");
+
+      renderList(els.ownersList, result.owners.slice(0, 4), "No owners yet. Someone must be the adult.", item => `
+        <li class="item">
+          <span class="item-title">${escapeHtml(item.owner)}</span>
+          <span class="item-text">${escapeHtml(item.task)}</span>
+        </li>
+      `);
+
+      renderList(els.dramaList, result.drama.slice(0, 3), "No drama detected. Wow.", item => `
+        <li class="item coral">
+          <span class="risk-badge ${riskClass(item.label)}">${escapeHtml(item.label)}</span>
+          <span class="item-title">${escapeHtml(item.title)}</span>
+          <span class="item-text">${escapeHtml(item.text)}</span>
+        </li>
+      `);
+
+      renderList(els.questionsList, result.questions.slice(0, 4), "No open questions.", item => `
+        <li class="item mustard">
+          <span class="item-title">${escapeHtml(item)}</span>
+        </li>
+      `);
+
+      els.pollGrid.innerHTML = result.polls.map(poll => `
+        <div class="poll">
+          <p class="poll-title">${escapeHtml(poll.title)}</p>
+          <div class="poll-options">
+            ${poll.options.map(option => `<span class="option">${escapeHtml(option)}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      renderList(els.budgetList, result.budget.slice(0, 3), "No budget drama detected yet.", item => `
+        <li class="item lilac">
+          <span class="item-title">${escapeHtml(item.title)}</span>
+          <span class="item-text">${escapeHtml(item.text)}</span>
+        </li>
+      `);
+
+      els.finalMessage.textContent = buildFinalMessage(result);
+    }
+
+    function runAnalysis() {
+      const text = chatInput.value.trim();
+      const fallback = text || "Paste a chat or try a sample to wake up the command center.";
+      const result = analyze(fallback);
+      latestResult = result;
+      render(result);
+      const lines = text ? parseLines(text).length : 0;
+      const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
+      lineCount.textContent = `${lines} line${lines === 1 ? "" : "s"}, ${wordCount} word${wordCount === 1 ? "" : "s"}`;
+      analysisStatus.textContent = text ? "Auto-analyzing" : "Standing by";
+    }
+
+    function showLoading() {
+      loadingPanel.classList.add("active");
+      analysisStatus.textContent = "Reading chat";
+    }
+
+    function hideLoading() {
+      loadingPanel.classList.remove("active");
+    }
+
+    function scheduleAnalysis(delay = 420, takeover = false) {
+      clearTimeout(analysisTimer);
+      if (takeover) showLoading();
+      analysisTimer = setTimeout(() => {
+        runAnalysis();
+        hideLoading();
+      }, delay);
+    }
+
+    async function copyText(text, success) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copyStatus.textContent = success;
+      } catch (error) {
+        copyStatus.textContent = "Copy failed. Select the text manually.";
+      }
+    }
+
+    document.querySelectorAll("[data-sample]").forEach(button => {
+      button.addEventListener("click", () => {
+        chatInput.value = samples[button.dataset.sample];
+        copyStatus.textContent = "Sample loaded.";
+        scheduleAnalysis(3400, true);
+        chatInput.focus();
+      });
+    });
+
+    chatInput.addEventListener("input", () => {
+      copyStatus.textContent = "Ready to paste.";
+      scheduleAnalysis(420, false);
+    });
+
+    analyzeButton.addEventListener("click", () => {
+      scheduleAnalysis(3400, true);
+      copyStatus.textContent = "Analyzed.";
+    });
+
+    clearButton.addEventListener("click", () => {
+      chatInput.value = "";
+      copyStatus.textContent = "Cleared.";
+      scheduleAnalysis(120, false);
+      chatInput.focus();
+    });
+
+    copyButton.addEventListener("click", async () => {
+      await copyText(els.finalMessage.textContent, "Copied.");
+    });
+
+    focusButton.addEventListener("click", () => {
+      dashboard.classList.toggle("focus-mode");
+      const active = dashboard.classList.contains("focus-mode");
+      focusButton.textContent = active ? "Show all panels" : "Show must-do bits";
+      copyStatus.textContent = active ? "Focus mode: owners, questions, final." : "All panels back.";
+    });
+
+    copyPollsButton.addEventListener("click", async () => {
+      const result = latestResult || analyze(chatInput.value);
+      const pollsText = result.polls.map(poll => `${poll.title}: ${poll.options.join(" / ")}`).join("\n");
+      await copyText(pollsText || "No polls yet.", "Polls copied.");
+    });
+
+    copyOwnersButton.addEventListener("click", async () => {
+      const result = latestResult || analyze(chatInput.value);
+      const ownersText = result.owners.map(item => `${item.owner}: ${item.task}`).join("\n");
+      await copyText(ownersText || "No owners yet.", "Owners copied.");
+    });
+
+    chatInput.value = samples.goa;
+    runAnalysis();
+  </script>
+</body>
+</html>
